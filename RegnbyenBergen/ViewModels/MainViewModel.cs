@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using RegnbyenBergen.Models;
 using RegnbyenBergen.Services;
 
@@ -9,31 +10,36 @@ namespace RegnbyenBergen.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    private readonly WeatherService _weather = new();
+    private readonly WeatherService _weather = new(new OpenMeteoClient(), TimeProvider.System);
 
-    // Small status line under the title.
     [ObservableProperty]
     public partial string Status { get; set; } = "Henter vær...";
 
-    // The list on screen. ObservableCollection tells the view when rows are added.
     public ObservableCollection<LocationWeather> Places { get; } = new();
 
     public MainViewModel()
     {
-        _ = LoadAsync();
+        _ = RefreshAsync();
     }
 
-    private async Task LoadAsync()
+    // [RelayCommand] creates "RefreshCommand" that the button binds to.
+    [RelayCommand]
+    private async Task RefreshAsync()
     {
         try
         {
-            var result = await _weather.GetTemperaturesAsync(Locations.All);
+            var result = await _weather.GetAsync(Locations.All);
 
             Places.Clear();
-            foreach (var place in result)
+            foreach (var place in result.Places)
                 Places.Add(place);
 
-            Status = $"Oppdatert kl. {DateTime.Now:HH:mm}";
+            var fetched = result.FetchedAt.ToLocalTime();
+            var next = result.NextAllowed.ToLocalTime();
+
+            Status = result.FromCache
+                ? $"Oppdatert kl. {fetched:HH:mm}. Ny oppdatering tidligst kl. {next:HH:mm}"
+                : $"Oppdatert kl. {fetched:HH:mm}";
         }
         catch (Exception ex)
         {

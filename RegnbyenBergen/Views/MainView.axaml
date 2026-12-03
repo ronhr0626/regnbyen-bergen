@@ -13,9 +13,12 @@
   </Design.DataContext>
 
   <DockPanel Margin="16">
-    <!-- Title and status at the top -->
+    <!-- Title, status and refresh button at the top -->
     <TextBlock DockPanel.Dock="Top" Text="Regnbyen Bergen" FontSize="22" FontWeight="Bold" />
-    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,4,0,12" Opacity="0.7" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,4,0,8" Opacity="0.7"
+               TextWrapping="Wrap" />
+    <Button DockPanel.Dock="Top" Content="Oppdater" Command="{Binding RefreshCommand}"
+            Margin="0,0,0,12" />
 
     <!-- One row per place: name on the left, temperature on the right -->
     <ScrollViewer>
