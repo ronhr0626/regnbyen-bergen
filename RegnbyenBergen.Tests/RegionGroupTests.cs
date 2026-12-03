@@ -12,11 +12,11 @@ public class RegionGroupTests
         .ToArray();
 
     [Fact]
-    public void FromPlaces_MakesFourTabsInRightOrder()
+    public void FromPlaces_MakesFiveTabsInRightOrder()
     {
         var groups = RegionGroup.FromPlaces(Places);
 
-        Assert.Equal(new[] { "Bergen", "Fjell", "Vest", "Nord" }, groups.Select(g => g.Name));
+        Assert.Equal(new[] { "Bergen", "Fjell", "Vest", "Nord", "Sør" }, groups.Select(g => g.Name));
     }
 
     [Fact]
@@ -24,10 +24,11 @@ public class RegionGroupTests
     {
         var groups = RegionGroup.FromPlaces(Places);
 
-        Assert.Equal(11, groups[0].Places.Count); // Bergen
-        Assert.Equal(2, groups[1].Places.Count);  // Fjell
+        Assert.Equal(12, groups[0].Places.Count); // Bergen
+        Assert.Equal(7, groups[1].Places.Count);  // Fjell (the 7 mountains)
         Assert.Equal(5, groups[2].Places.Count);  // Vest
-        Assert.Equal(5, groups[3].Places.Count);  // Nord
+        Assert.Equal(10, groups[3].Places.Count); // Nord
+        Assert.Equal(4, groups[4].Places.Count);  // Sør
     }
 
     [Fact]
@@ -39,10 +40,33 @@ public class RegionGroupTests
     }
 
     [Fact]
-    public void OnlyMountainsHaveElevation()
+    public void AllSevenMountainsHaveElevation()
     {
         var withElevation = Locations.All.Where(l => l.Elevation is not null).Select(l => l.Name);
 
-        Assert.Equal(new[] { "Ulriken", "Fløyen" }, withElevation);
+        Assert.Equal(7, withElevation.Count());
+    }
+}
+
+public class LocationsTests
+{
+    [Fact]
+    public void ThereAre38Places()
+    {
+        Assert.Equal(38, Locations.All.Count);
+    }
+
+    [Fact]
+    public void PlaceNamesAreUnique()
+    {
+        // The hourly cache uses the name as key, so two places must never share a name.
+        Assert.Equal(Locations.All.Count, Locations.All.Select(l => l.Name).Distinct().Count());
+    }
+
+    [Fact]
+    public void OnlyMountainsHaveElevation()
+    {
+        Assert.All(Locations.All.Where(l => l.Elevation is not null),
+                   l => Assert.Equal(Region.Fjell, l.Region));
     }
 }

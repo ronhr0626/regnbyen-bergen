@@ -63,6 +63,6 @@ public class WeatherServiceTests
     {
         var result = await _service.GetAsync(Locations.All);
 
-        Assert.Equal(23, result.Places.Count);
+        Assert.Equal(Locations.All.Count, result.Places.Count);
     }
 }

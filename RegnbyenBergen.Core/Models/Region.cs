@@ -6,5 +6,6 @@ public enum Region
     Bergen,
     Fjell,
     Vest,
-    Nord
+    Nord,
+    Sør
 }

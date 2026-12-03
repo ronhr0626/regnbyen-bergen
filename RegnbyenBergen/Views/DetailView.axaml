@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:RegnbyenBergen.ViewModels"
+             xmlns:m="using:RegnbyenBergen.Models"
+             xmlns:conv="using:RegnbyenBergen.Converters"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="780"
+             x:Class="RegnbyenBergen.Views.DetailView"
+             x:DataType="vm:DetailViewModel">
+
+  <UserControl.Resources>
+    <conv:WeatherIconConverter x:Key="WeatherIcon" />
+  </UserControl.Resources>
+
+  <DockPanel Margin="16">
+    <!-- Back to the list -->
+    <Button DockPanel.Dock="Top" Content="‹ Alle steder" Command="{Binding BackCommand}"
+            Background="Transparent" Padding="0,4" Margin="0,0,0,8" />
+
+    <!-- Name and current weather -->
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Place.Location.Name}" FontSize="26" FontWeight="Bold" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Place.Location.Elevation, StringFormat='{}{0} moh'}"
+               IsVisible="{Binding Place.Location.Elevation, Converter={x:Static ObjectConverters.IsNotNull}}"
+               Opacity="0.6" />
+
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,12,0,12">
+      <Image Source="{Binding Place.Icon, Converter={StaticResource WeatherIcon}}"
+             Width="80" Height="80" />
+      <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Place.Temperature, StringFormat='{}{0:0.0}°'}"
+                   FontSize="40" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Place.Description}" FontSize="16" />
+        <TextBlock Opacity="0.7">
+          <TextBlock.Text>
+            <MultiBinding StringFormat="{}Vind {0:0} m/s · Regn {1:0.0} mm">
+              <Binding Path="Place.WindSpeed" />
+              <Binding Path="Place.Precipitation" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+      </StackPanel>
+    </Grid>
+
+    <!-- "Neste 24 timer" or an error -->
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" FontWeight="SemiBold" Margin="0,0,0,4" />
+
+    <!-- Column headers -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="50,40,*,60,60" Margin="0,0,16,4" Opacity="0.6">
+      <TextBlock Text="Kl." />
+      <TextBlock Grid.Column="2" Text="Temp" HorizontalAlignment="Right" />
+      <TextBlock Grid.Column="3" Text="Regn" HorizontalAlignment="Right" />
+      <TextBlock Grid.Column="4" Text="Vind" HorizontalAlignment="Right" />
+    </Grid>
+
+    <!-- One row per hour -->
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Hours}" Margin="0,0,16,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="m:HourlyForecast">
+            <Grid ColumnDefinitions="50,40,*,60,60" Margin="0,3">
+              <TextBlock Text="{Binding Time, StringFormat='{}{0:HH}'}" VerticalAlignment="Center" />
+              <Image Grid.Column="1" Source="{Binding Icon, Converter={StaticResource WeatherIcon}}"
+                     Width="28" Height="28" HorizontalAlignment="Left"
+                     ToolTip.Tip="{Binding Description}" />
+              <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                         FontWeight="SemiBold"
+                         Text="{Binding Temperature, StringFormat='{}{0:0}°'}" />
+              <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Text="{Binding Precipitation, StringFormat='{}{0:0.0} mm'}" />
+              <TextBlock Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Text="{Binding WindSpeed, StringFormat='{}{0:0} m/s'}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
