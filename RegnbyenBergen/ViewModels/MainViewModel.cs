@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using RegnbyenBergen.Models;
@@ -10,29 +11,33 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly WeatherService _weather = new();
 
-    // The view shows this text. [ObservableProperty] tells the screen to update when it changes.
+    // Small status line under the title.
     [ObservableProperty]
-    public partial string Greeting { get; set; } = "Henter vær...";
+    public partial string Status { get; set; } = "Henter vær...";
+
+    // The list on screen. ObservableCollection tells the view when rows are added.
+    public ObservableCollection<LocationWeather> Places { get; } = new();
 
     public MainViewModel()
     {
-        // Start loading without blocking the constructor ("fire and forget").
         _ = LoadAsync();
     }
 
     private async Task LoadAsync()
     {
-        var minde = Locations.All[0]; // Minde is first in the list
-
         try
         {
-            var temperature = await _weather.GetTemperatureAsync(minde);
-            Greeting = $"{minde.Name}: {temperature:0.0} °C";
+            var result = await _weather.GetTemperaturesAsync(Locations.All);
+
+            Places.Clear();
+            foreach (var place in result)
+                Places.Add(place);
+
+            Status = $"Oppdatert kl. {DateTime.Now:HH:mm}";
         }
         catch (Exception ex)
         {
-            // No internet, wrong URL etc. Show the error instead of crashing.
-            Greeting = $"Feil: {ex.Message}";
+            Status = $"Feil: {ex.Message}";
         }
     }
 }

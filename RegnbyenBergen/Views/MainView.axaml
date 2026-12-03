@@ -2,17 +2,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="using:RegnbyenBergen.ViewModels"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="clr-namespace:RegnbyenBergen.ViewModels"
+             xmlns:m="clr-namespace:RegnbyenBergen.Models"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
              x:Class="RegnbyenBergen.Views.MainView"
              x:DataType="vm:MainViewModel">
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+  <Design.DataContext>
+    <vm:MainViewModel />
+  </Design.DataContext>
+
+  <DockPanel Margin="16">
+    <!-- Title and status at the top -->
+    <TextBlock DockPanel.Dock="Top" Text="Regnbyen Bergen" FontSize="22" FontWeight="Bold" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,4,0,12" Opacity="0.7" />
+
+    <!-- One row per place: name on the left, temperature on the right -->
+    <ScrollViewer>
+      <!-- Right margin (16) keeps the scrollbar from covering the temperature -->
+      <ItemsControl ItemsSource="{Binding Places}" Margin="0,0,16,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="m:LocationWeather">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,6">
+              <TextBlock Text="{Binding Location.Name}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Temperature, StringFormat='{}{0:0.0} °C'}"
+                         FontWeight="SemiBold" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
 </UserControl>

@@ -3,10 +3,13 @@
         xmlns:vm="using:RegnbyenBergen.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:views="using:RegnbyenBergen.Views"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:views="clr-namespace:RegnbyenBergen.Views"
+        mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
         x:Class="RegnbyenBergen.Views.MainWindow"
         Icon="/Assets/avalonia-logo.ico"
-        Title="RegnbyenBergen">
-        <views:MainView />
+        Title="Regnbyen Bergen"
+        Width="390" Height="844"
+        WindowStartupLocation="CenterScreen">
+  <!-- Phone-sized window so the PC version looks like the Android app -->
+  <views:MainView />
 </Window>
