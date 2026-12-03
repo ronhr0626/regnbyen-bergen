@@ -4,5 +4,6 @@
   </Project>
   <Project Path="RegnbyenBergen.Core/RegnbyenBergen.Core.csproj" />
   <Project Path="RegnbyenBergen.Desktop/RegnbyenBergen.Desktop.csproj" />
+  <Project Path="RegnbyenBergen.Tests/RegnbyenBergen.Tests.csproj" />
   <Project Path="RegnbyenBergen/RegnbyenBergen.csproj" />
 </Solution>
