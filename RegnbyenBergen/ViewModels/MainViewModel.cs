@@ -15,7 +15,12 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial string Status { get; set; } = "Henter vær...";
 
-    public ObservableCollection<LocationWeather> Places { get; } = new();
+    // Which tab is open (0 = Bergen). Kept when we refresh.
+    [ObservableProperty]
+    public partial int SelectedTab { get; set; }
+
+    // One entry per tab: Bergen, Fjell, Vest, Nord.
+    public ObservableCollection<RegionGroup> Groups { get; } = new();
 
     public MainViewModel()
     {
@@ -30,9 +35,12 @@ public partial class MainViewModel : ViewModelBase
         {
             var result = await _weather.GetAsync(Locations.All);
 
-            Places.Clear();
-            foreach (var place in result.Places)
-                Places.Add(place);
+            // Rebuilding the tabs resets the selection, so remember it first.
+            var tab = Math.Max(SelectedTab, 0);
+            Groups.Clear();
+            foreach (var group in RegionGroup.FromPlaces(result.Places))
+                Groups.Add(group);
+            SelectedTab = tab;
 
             var fetched = result.FetchedAt.ToLocalTime();
             var next = result.NextAllowed.ToLocalTime();

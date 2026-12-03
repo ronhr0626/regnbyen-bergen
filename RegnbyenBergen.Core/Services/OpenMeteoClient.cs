@@ -23,7 +23,7 @@ public class OpenMeteoClient : IWeatherClient
 
         var url = "https://api.open-meteo.com/v1/forecast"
                 + $"?latitude={lats}&longitude={lons}"
-                + "&current=temperature_2m,wind_speed_10m,precipitation"
+                + "&current=temperature_2m,wind_speed_10m,precipitation,weather_code,is_day"
                 + "&wind_speed_unit=ms"; // m/s instead of km/h
 
         var responses = await Http.GetFromJsonAsync<List<ForecastResponse>>(url);
@@ -33,7 +33,9 @@ public class OpenMeteoClient : IWeatherClient
             .Select((location, i) =>
             {
                 var c = responses![i].Current;
-                return new LocationWeather(location, c.Temperature, c.WindSpeed, c.Precipitation);
+                return new LocationWeather(
+                    location, c.Temperature, c.WindSpeed, c.Precipitation,
+                    c.WeatherCode, IsDay: c.IsDay == 1);
             })
             .ToList();
     }
@@ -46,4 +48,6 @@ public record ForecastResponse(
 public record CurrentWeather(
     [property: JsonPropertyName("temperature_2m")] double Temperature,
     [property: JsonPropertyName("wind_speed_10m")] double WindSpeed,
-    [property: JsonPropertyName("precipitation")] double Precipitation);
+    [property: JsonPropertyName("precipitation")] double Precipitation,
+    [property: JsonPropertyName("weather_code")] int WeatherCode,
+    [property: JsonPropertyName("is_day")] int IsDay); // 1 = day, 0 = night

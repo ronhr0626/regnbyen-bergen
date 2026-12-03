@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:RegnbyenBergen.ViewModels"
              xmlns:m="using:RegnbyenBergen.Models"
+             xmlns:conv="using:RegnbyenBergen.Converters"
              mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
              x:Class="RegnbyenBergen.Views.MainView"
              x:DataType="vm:MainViewModel">
@@ -12,40 +13,86 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
+  <UserControl.Resources>
+    <!-- Turns "rain" into the picture Assets/Weather/rain.png -->
+    <conv:WeatherIconConverter x:Key="WeatherIcon" />
+  </UserControl.Resources>
+
   <DockPanel Margin="16">
     <!-- Title, status and refresh button at the top -->
     <TextBlock DockPanel.Dock="Top" Text="Regnbyen Bergen" FontSize="22" FontWeight="Bold" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,4,0,8" Opacity="0.7"
                TextWrapping="Wrap" />
     <Button DockPanel.Dock="Top" Content="Oppdater" Command="{Binding RefreshCommand}"
-            Margin="0,0,0,12" />
+            Margin="0,0,0,8" />
 
-    <!-- Column headers -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,60,60,60" Margin="0,0,16,4" Opacity="0.6">
-      <TextBlock Text="Sted" />
-      <TextBlock Grid.Column="1" Text="Regn" HorizontalAlignment="Right" />
-      <TextBlock Grid.Column="2" Text="Vind" HorizontalAlignment="Right" />
-      <TextBlock Grid.Column="3" Text="Temp" HorizontalAlignment="Right" />
-    </Grid>
+    <!-- Credit for the weather icons (MIT license) -->
+    <TextBlock DockPanel.Dock="Bottom" Text="Værdata: Open-Meteo · Symboler: MET Norway"
+               FontSize="11" Opacity="0.5" Margin="0,8,0,0" HorizontalAlignment="Center" />
 
-    <!-- One row per place -->
-    <ScrollViewer>
-      <!-- Right margin (16) keeps the scrollbar from covering the numbers -->
-      <ItemsControl ItemsSource="{Binding Places}" Margin="0,0,16,0">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="m:LocationWeather">
-            <Grid ColumnDefinitions="*,60,60,60" Margin="0,6">
-              <TextBlock Text="{Binding Location.Name}" />
-              <TextBlock Grid.Column="1" HorizontalAlignment="Right"
-                         Text="{Binding Precipitation, StringFormat='{}{0:0.0} mm'}" />
-              <TextBlock Grid.Column="2" HorizontalAlignment="Right"
-                         Text="{Binding WindSpeed, StringFormat='{}{0:0} m/s'}" />
-              <TextBlock Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold"
-                         Text="{Binding Temperature, StringFormat='{}{0:0.0}°'}" />
+    <!-- One tab per region: Bergen, Fjell, Vest, Nord -->
+    <TabControl ItemsSource="{Binding Groups}" SelectedIndex="{Binding SelectedTab}" Padding="0">
+      <TabControl.Styles>
+        <!-- Smaller tab headers than the default, so all four fit on a phone -->
+        <Style Selector="TabItem">
+          <Setter Property="FontSize" Value="16" />
+          <Setter Property="MinHeight" Value="40" />
+          <Setter Property="Padding" Value="10,0" />
+        </Style>
+      </TabControl.Styles>
+
+      <!-- Tab header -->
+      <TabControl.ItemTemplate>
+        <DataTemplate x:DataType="m:RegionGroup">
+          <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+      </TabControl.ItemTemplate>
+
+      <!-- Tab content: the list of places in that region -->
+      <TabControl.ContentTemplate>
+        <DataTemplate x:DataType="m:RegionGroup">
+          <DockPanel Margin="0,8,0,0">
+            <!-- Column headers -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="40,*,60,60,60" Margin="0,0,16,4" Opacity="0.6">
+              <TextBlock Grid.Column="1" Text="Sted" />
+              <TextBlock Grid.Column="2" Text="Regn" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="Vind" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="4" Text="Temp" HorizontalAlignment="Right" />
             </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
+
+            <ScrollViewer>
+              <!-- Right margin (16) keeps the scrollbar from covering the numbers -->
+              <ItemsControl ItemsSource="{Binding Places}" Margin="0,0,16,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="m:LocationWeather">
+                    <Grid ColumnDefinitions="40,*,60,60,60" Margin="0,4">
+                      <!-- Weather icon. Hover (PC) shows the text, e.g. "Regn" -->
+                      <Image Source="{Binding Icon, Converter={StaticResource WeatherIcon}}"
+                             Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Center"
+                             ToolTip.Tip="{Binding Description}" />
+
+                      <!-- Name, plus height above sea level for mountains -->
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Location.Name}" />
+                        <TextBlock Text="{Binding Location.Elevation, StringFormat='{}{0} moh'}"
+                                   IsVisible="{Binding Location.Elevation, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   FontSize="12" Opacity="0.6" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                 Text="{Binding Precipitation, StringFormat='{}{0:0.0} mm'}" />
+                      <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                 Text="{Binding WindSpeed, StringFormat='{}{0:0} m/s'}" />
+                      <TextBlock Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                 FontWeight="SemiBold"
+                                 Text="{Binding Temperature, StringFormat='{}{0:0.0}°'}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </DataTemplate>
+      </TabControl.ContentTemplate>
+    </TabControl>
   </DockPanel>
 </UserControl>

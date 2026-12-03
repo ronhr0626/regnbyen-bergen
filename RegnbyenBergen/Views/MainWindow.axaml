@@ -8,7 +8,7 @@
         x:Class="RegnbyenBergen.Views.MainWindow"
         Icon="/Assets/avalonia-logo.ico"
         Title="Regnbyen Bergen"
-        Width="390" Height="844"
+        Width="390" Height="780"
         WindowStartupLocation="CenterScreen">
   <!-- Phone-sized window so the PC version looks like the Android app -->
   <views:MainView />

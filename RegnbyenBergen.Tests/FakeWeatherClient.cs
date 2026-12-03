@@ -15,7 +15,8 @@ public class FakeWeatherClient : IWeatherClient
     {
         CallCount++;
         var result = locations
-            .Select(l => new LocationWeather(l, Temperature: 5.0, WindSpeed: 3.0, Precipitation: 0.0))
+            .Select(l => new LocationWeather(l, Temperature: 5.0, WindSpeed: 3.0, Precipitation: 0.0,
+                                             WeatherCode: 3, IsDay: true))
             .ToList();
         return Task.FromResult(result);
     }
