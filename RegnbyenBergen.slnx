@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="RegnbyenBergen.Android/RegnbyenBergen.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="RegnbyenBergen.Desktop/RegnbyenBergen.Desktop.csproj" />
+  <Project Path="RegnbyenBergen/RegnbyenBergen.csproj" />
+</Solution>
