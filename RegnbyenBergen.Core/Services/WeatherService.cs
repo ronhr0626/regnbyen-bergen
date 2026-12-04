@@ -20,8 +20,8 @@ public class WeatherService
     private WeatherResult? _last;
     private bool _cacheLoaded;
 
-    // Last hourly forecast per place (key = place name). Only kept in memory.
-    private readonly Dictionary<string, (DateTimeOffset FetchedAt, List<HourlyForecast> Hours)> _hourly = new();
+    // Last detail forecast per place (key = place name). Only kept in memory.
+    private readonly Dictionary<string, (DateTimeOffset FetchedAt, Forecast Forecast)> _forecasts = new();
 
     public WeatherService(IWeatherClient client, TimeProvider time, IWeatherCache? cache = null)
     {
@@ -63,16 +63,16 @@ public class WeatherService
         }
     }
 
-    // Detail page: next 24 hours for one place. Same 15-minute rule, per place.
-    public async Task<List<HourlyForecast>> GetHourlyAsync(Location location)
+    // Detail page: 24 hours + 7 days for one place. Same 15-minute rule, per place.
+    public async Task<Forecast> GetForecastAsync(Location location)
     {
         var now = _time.GetUtcNow();
 
-        if (_hourly.TryGetValue(location.Name, out var cached) && now - cached.FetchedAt < MinInterval)
-            return cached.Hours;
+        if (_forecasts.TryGetValue(location.Name, out var cached) && now - cached.FetchedAt < MinInterval)
+            return cached.Forecast;
 
-        var hours = await _client.FetchHourlyAsync(location);
-        _hourly[location.Name] = (now, hours);
-        return hours;
+        var forecast = await _client.FetchForecastAsync(location);
+        _forecasts[location.Name] = (now, forecast);
+        return forecast;
     }
 }

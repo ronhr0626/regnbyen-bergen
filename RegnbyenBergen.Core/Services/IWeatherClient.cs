@@ -10,6 +10,6 @@ public interface IWeatherClient
     // Current weather for many places (the overview).
     Task<List<LocationWeather>> FetchAsync(IReadOnlyList<Location> locations);
 
-    // Hour-by-hour forecast for one place (the detail page).
-    Task<List<HourlyForecast>> FetchHourlyAsync(Location location);
+    // 24 hours + 7 days for one place (the detail page). One request.
+    Task<Forecast> FetchForecastAsync(Location location);
 }

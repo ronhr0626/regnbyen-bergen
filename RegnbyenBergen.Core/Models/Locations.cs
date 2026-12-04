@@ -17,6 +17,7 @@ public static class Locations
         new("Fyllingsdalen",    Region.Bergen, 60.3489, 5.2911),
         new("Nesttun",          Region.Bergen, 60.3163, 5.3544),
         new("Loddefjord",       Region.Bergen, 60.3688, 5.2261),
+        new("Søreide",          Region.Bergen, 60.3156, 5.2706),
         new("Lagunen",          Region.Bergen, 60.2971, 5.3306),
         new("Arna",             Region.Bergen, 60.4177, 5.4709),
         new("Flesland",         Region.Bergen, 60.2923, 5.2221),

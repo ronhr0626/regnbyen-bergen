@@ -42,18 +42,20 @@ public class OpenMeteoClient : IWeatherClient
             .ToList();
     }
 
-    // Gets the next 24 hours for ONE place.
-    public async Task<List<HourlyForecast>> FetchHourlyAsync(Location location)
+    // Gets the next 24 hours AND the next 7 days for ONE place, in one request.
+    public async Task<Forecast> FetchForecastAsync(Location location)
     {
         var url = BaseUrl
                 + $"?latitude={Format(location.Latitude)}&longitude={Format(location.Longitude)}"
                 + "&hourly=temperature_2m,precipitation,wind_speed_10m,weather_code,is_day"
+                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max"
                 + "&wind_speed_unit=ms"
                 + "&timezone=Europe%2FOslo"   // times in Norwegian time, not UTC
-                + "&forecast_hours=24";       // from the current hour and 24 hours ahead
+                + "&forecast_hours=24"        // hourly: from the current hour and 24 hours ahead
+                + "&forecast_days=7";         // daily: today + 6 days
 
-        var response = await Http.GetFromJsonAsync<HourlyResponse>(url);
-        return ParseHourly(response!.Hourly);
+        var response = await Http.GetFromJsonAsync<DetailResponse>(url);
+        return new Forecast(ParseHourly(response!.Hourly), ParseDaily(response.Daily));
     }
 
     // Open-Meteo sends one list per value: time[0], temperature_2m[0] ... belong together.
@@ -67,6 +69,18 @@ public class OpenMeteoClient : IWeatherClient
                 h.WindSpeed[i],
                 h.WeatherCode[i],
                 IsDay: h.IsDay[i] == 1))
+            .ToList();
+
+    // Same idea for days: time[0], temperature_2m_max[0] ... belong together.
+    public static List<DailyForecast> ParseDaily(DailyData d) =>
+        d.Time
+            .Select((date, i) => new DailyForecast(
+                DateTime.Parse(date, CultureInfo.InvariantCulture),
+                d.TemperatureMax[i],
+                d.TemperatureMin[i],
+                d.PrecipitationSum[i],
+                d.WindSpeedMax[i],
+                d.WeatherCode[i]))
             .ToList();
 
     // "60.3638", never "60,3638" (Norwegian comma breaks the URL).
@@ -84,9 +98,10 @@ public record CurrentWeather(
     [property: JsonPropertyName("weather_code")] int WeatherCode,
     [property: JsonPropertyName("is_day")] int IsDay); // 1 = day, 0 = night
 
-// JSON for hourly forecast: { "hourly": { "time": [...], "temperature_2m": [...], ... } }
-public record HourlyResponse(
-    [property: JsonPropertyName("hourly")] HourlyData Hourly);
+// JSON for the detail page: { "hourly": {...}, "daily": {...} }
+public record DetailResponse(
+    [property: JsonPropertyName("hourly")] HourlyData Hourly,
+    [property: JsonPropertyName("daily")] DailyData Daily);
 
 public record HourlyData(
     [property: JsonPropertyName("time")] List<string> Time,
@@ -95,3 +110,11 @@ public record HourlyData(
     [property: JsonPropertyName("wind_speed_10m")] List<double> WindSpeed,
     [property: JsonPropertyName("weather_code")] List<int> WeatherCode,
     [property: JsonPropertyName("is_day")] List<int> IsDay);
+
+public record DailyData(
+    [property: JsonPropertyName("time")] List<string> Time,
+    [property: JsonPropertyName("temperature_2m_max")] List<double> TemperatureMax,
+    [property: JsonPropertyName("temperature_2m_min")] List<double> TemperatureMin,
+    [property: JsonPropertyName("precipitation_sum")] List<double> PrecipitationSum,
+    [property: JsonPropertyName("wind_speed_10m_max")] List<double> WindSpeedMax,
+    [property: JsonPropertyName("weather_code")] List<int> WeatherCode);

@@ -42,38 +42,83 @@
       </StackPanel>
     </Grid>
 
-    <!-- "Neste 24 timer" or an error -->
-    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" FontWeight="SemiBold" Margin="0,0,0,4" />
-
-    <!-- Column headers -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="50,40,*,60,60" Margin="0,0,16,4" Opacity="0.6">
-      <TextBlock Text="Kl." />
-      <TextBlock Grid.Column="2" Text="Temp" HorizontalAlignment="Right" />
-      <TextBlock Grid.Column="3" Text="Regn" HorizontalAlignment="Right" />
-      <TextBlock Grid.Column="4" Text="Vind" HorizontalAlignment="Right" />
+    <!-- Heading on the left, switch button on the right -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+      <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="{Binding ToggleText}" Command="{Binding ToggleWeekCommand}" />
     </Grid>
 
-    <!-- One row per hour -->
-    <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Hours}" Margin="0,0,16,0">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="m:HourlyForecast">
-            <Grid ColumnDefinitions="50,40,*,60,60" Margin="0,3">
-              <TextBlock Text="{Binding Time, StringFormat='{}{0:HH}'}" VerticalAlignment="Center" />
-              <Image Grid.Column="1" Source="{Binding Icon, Converter={StaticResource WeatherIcon}}"
-                     Width="28" Height="28" HorizontalAlignment="Left"
-                     ToolTip.Tip="{Binding Description}" />
-              <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
-                         FontWeight="SemiBold"
-                         Text="{Binding Temperature, StringFormat='{}{0:0}°'}" />
-              <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Text="{Binding Precipitation, StringFormat='{}{0:0.0} mm'}" />
-              <TextBlock Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Text="{Binding WindSpeed, StringFormat='{}{0:0} m/s'}" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
+    <!-- Error text (empty when everything is OK) -->
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Opacity="0.7" TextWrapping="Wrap"
+               IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <Panel>
+      <!-- ===== 24 hours ===== -->
+      <DockPanel IsVisible="{Binding !ShowWeek}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="50,40,*,60,60" Margin="0,0,16,4" Opacity="0.6">
+          <TextBlock Text="Kl." />
+          <TextBlock Grid.Column="2" Text="Temp" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="3" Text="Regn" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="4" Text="Vind" HorizontalAlignment="Right" />
+        </Grid>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Hours}" Margin="0,0,16,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="m:HourlyForecast">
+                <Grid ColumnDefinitions="50,40,*,60,60" Margin="0,3">
+                  <TextBlock Text="{Binding Time, StringFormat='{}{0:HH}'}" VerticalAlignment="Center" />
+                  <Image Grid.Column="1" Source="{Binding Icon, Converter={StaticResource WeatherIcon}}"
+                         Width="28" Height="28" HorizontalAlignment="Left"
+                         ToolTip.Tip="{Binding Description}" />
+                  <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             FontWeight="SemiBold"
+                             Text="{Binding Temperature, StringFormat='{}{0:0}°'}" />
+                  <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             Text="{Binding Precipitation, StringFormat='{}{0:0.0} mm'}" />
+                  <TextBlock Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             Text="{Binding WindSpeed, StringFormat='{}{0:0} m/s'}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- ===== 7 days ===== -->
+      <DockPanel IsVisible="{Binding ShowWeek}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="62,40,*,70,54" Margin="0,0,16,4" Opacity="0.6">
+          <TextBlock Text="Dag" />
+          <TextBlock Grid.Column="2" Text="Maks / min" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="3" Text="Regn" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="4" Text="Vind" HorizontalAlignment="Right" />
+        </Grid>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Days}" Margin="0,0,16,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="m:DailyForecast">
+                <Grid ColumnDefinitions="62,40,*,70,54" Margin="0,6">
+                  <TextBlock Text="{Binding DayLabel}" VerticalAlignment="Center" />
+                  <Image Grid.Column="1" Source="{Binding Icon, Converter={StaticResource WeatherIcon}}"
+                         Width="32" Height="32" HorizontalAlignment="Left"
+                         ToolTip.Tip="{Binding Description}" />
+                  <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock.Text>
+                      <MultiBinding StringFormat="{}{0:0}° / {1:0}°">
+                        <Binding Path="TemperatureMax" />
+                        <Binding Path="TemperatureMin" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                  <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             Text="{Binding PrecipitationSum, StringFormat='{}{0:0.0} mm'}" />
+                  <TextBlock Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             Text="{Binding WindSpeedMax, StringFormat='{}{0:0} m/s'}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
   </DockPanel>
 </UserControl>

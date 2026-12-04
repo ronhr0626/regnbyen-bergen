@@ -24,7 +24,7 @@ public class RegionGroupTests
     {
         var groups = RegionGroup.FromPlaces(Places);
 
-        Assert.Equal(12, groups[0].Places.Count); // Bergen
+        Assert.Equal(13, groups[0].Places.Count); // Bergen
         Assert.Equal(7, groups[1].Places.Count);  // Fjell (the 7 mountains)
         Assert.Equal(5, groups[2].Places.Count);  // Vest
         Assert.Equal(10, groups[3].Places.Count); // Nord
@@ -51,9 +51,9 @@ public class RegionGroupTests
 public class LocationsTests
 {
     [Fact]
-    public void ThereAre38Places()
+    public void ThereAre39Places()
     {
-        Assert.Equal(38, Locations.All.Count);
+        Assert.Equal(39, Locations.All.Count);
     }
 
     [Fact]
